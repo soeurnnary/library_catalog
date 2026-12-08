@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន</title>
+    <!-- ពុម្ពអក្សរខ្មែរ Kantumruy Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ភ្ជាប់ទៅឯកសារតុបតែង style.css -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ១. ផ្ទាំងចូលប្រើប្រាស់ (Login Screen) -->
+    <div id="login-screen">
+        <div class="login-box">
+            <img src="logo.png" alt="Logo បណ្ណាល័យ" class="login-logo">
+            <h2>បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន</h2>
+            <p>សូមបញ្ចូលឈ្មោះ និងលេខកូដសម្ងាត់បណ្ណាល័យ ដើម្បីស្វែងរកសៀវភៅ</p>
+            
+            <div class="input-group">
+                <label for="reader-name">ឈ្មោះអ្នកអាន</label>
+                <input type="text" id="reader-name" placeholder="ឧទាហរណ៍៖ សុខ ដារ៉ា">
+            </div>
+            
+            <div class="input-group">
+                <label for="library-pass">លេខកូដសម្ងាត់បណ្ណាល័យ</label>
+                <input type="password" id="library-pass" placeholder="បញ្ចូលលេខកូដ...">
+            </div>
+            
+            <button class="btn-primary" onclick="handleLogin()">ចូលស្វែងរកសៀវភៅ</button>
+            <div id="login-error" class="error-msg">លេខកូដសម្ងាត់មិនត្រឹមត្រូវទេ! សូមសួរបណ្ណារក្ស។</div>
+        </div>
+    </div>
+
+    <!-- ២. ផ្ទាំងបញ្ជីសៀវភៅ (Catalog Screen) -->
+    <div id="catalog-screen">
+        <div class="top-bar">
+            <img src="logo.png" alt="Logo បណ្ណាល័យ" class="header-logo">
+            <header>
+                <div>
+                    <h1>បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន</h1>
+                    <div class="subtitle">ប្រព័ន្ធស្វែងរកបញ្ជីសៀវភៅ</div>
+                    <small id="welcome-user"></small>
+                </div>
+                <button class="logout-btn" onclick="logout()">ចាកចេញ</button>
+            </header>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="search-input" class="search-box" placeholder="ស្វែងរកតាមចំណងជើង អ្នកនិពន្ធ ឬលេខកូដ..." oninput="filterBooks()">
+            <select id="category-filter" class="filter-select" onchange="filterBooks()">
+                <option value="all">ប្រភេទសៀវភៅទាំងអស់</option>
+            </select>
+        </div>
+
+        <div id="book-count" class="stats">កំពុងទាញយកទិន្នន័យសៀវភៅ...</div>
+
+        <div id="book-list" class="book-grid">
+            <div class="loading">សូមរង់ចាំបន្តិច កំពុងផ្ទុកបញ្ជីសៀវភៅ...</div>
+        </div>
+    </div>
+
+    <!-- ភ្ជាប់ទៅឯកសារដំណើរការ script.js -->
+    <script src="script.js"></script>
+</body>
+</html>
