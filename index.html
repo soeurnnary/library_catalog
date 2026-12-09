@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន</title>
-    <!-- ពុម្ពអក្សរខ្មែរ Kantumruy Pro -->
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- ភ្ជាប់ទៅឯកសារតុបតែង style.css -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -61,7 +59,14 @@
         </div>
     </div>
 
-    <!-- ភ្ជាប់ទៅឯកសារដំណើរការ script.js -->
+    <!-- ៣. ផ្ទាំងលម្អិត និងសម្រាយសៀវភៅ (Book Detail Modal) -->
+    <div id="book-modal" class="modal-overlay" onclick="closeModalOnOutside(event)">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>

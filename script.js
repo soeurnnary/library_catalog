@@ -1,14 +1,14 @@
 // =========================================================
-// ការកំណត់សំខាន់ៗ (កែប្រែតែត្រង់នេះបានហើយ)
+// ការកំណត់សំខាន់ៗ
 // =========================================================
 const SHEET_ID = '1Obw-YkR24DrZ5O6NGxfp02OSW7JpDXNa1gz-OD9ofzQ';
-const SHEET_NAME = 'Books';
+const SHEET_NAME = 'Sheet1';
 const LIBRARY_PASSCODE = '1234';
 // =========================================================
 
 let allBooks = [];
+let currentFilteredBooks = [];
 
-// ១. ពិនិត្យការចូលប្រើប្រាស់ពេលបើកវេបសាយ
 window.onload = function () {
     const savedUser = localStorage.getItem('library_reader');
     if (savedUser) {
@@ -49,7 +49,6 @@ function logout() {
     location.reload();
 }
 
-// ២. បំប្លែង Link រូបភាពពី Google Drive ឱ្យបង្ហាញលើវេបសាយបាន
 function formatDriveImage(url) {
     if (!url) return '';
     const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
@@ -59,7 +58,6 @@ function formatDriveImage(url) {
     return url;
 }
 
-// ៣. ទាញយកទិន្នន័យសៀវភៅពី Google Sheets
 async function fetchBooksFromGoogleSheet() {
     const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
@@ -72,6 +70,14 @@ async function fetchBooksFromGoogleSheet() {
 
         allBooks = rows.map(row => {
             const cells = row.c;
+
+            // បម្លែងលេខខ្មែរ (០-៩) ទៅជាលេខសកល (0-9) និងដកអក្សរផ្សេងៗចេញ
+            let qtyStr = (cells[9] && cells[9].v !== null) ? String(cells[9].v) : '';
+            const khmerDigits = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+            qtyStr = qtyStr.replace(/[០-៩]/g, d => khmerDigits.indexOf(d));
+            const numMatch = qtyStr.match(/\d+/);
+            const quantity = numMatch ? parseInt(numMatch[0], 10) : 1;
+
             return {
                 code: cells[0] && cells[0].v ? String(cells[0].v).trim() : '',
                 title: cells[1] && cells[1].v ? String(cells[1].v).trim() : '',
@@ -79,7 +85,13 @@ async function fetchBooksFromGoogleSheet() {
                 category: cells[3] && cells[3].v ? String(cells[3].v).trim() : 'ទូទៅ',
                 shelf: cells[4] && cells[4].v ? String(cells[4].v).trim() : '-',
                 status: cells[5] && cells[5].v ? String(cells[5].v).trim() : 'ទំនេរ',
-                cover: formatDriveImage(cells[6] && cells[6].v ? String(cells[6].v).trim() : '')
+                cover: formatDriveImage(cells[6] && cells[6].v ? String(cells[6].v).trim() : ''),
+                // ជួរ H (index 7): សម្រាយសៀវភៅ
+                summary: cells[7] && cells[7].v ? String(cells[7].v).trim() : '',
+                // ជួរ I (index 8): តំណភ្ជាប់ PDF
+                pdfUrl: cells[8] && cells[8].v ? String(cells[8].v).trim() : '',
+                // ជួរ J (index 9): ចំនួនក្បាល
+                quantity: quantity > 0 ? quantity : 1
             };
         }).filter(book =>
             (book.title !== '' || book.author !== 'មិនស្គាល់អ្នកនិពន្ធ') &&
@@ -92,11 +104,10 @@ async function fetchBooksFromGoogleSheet() {
     } catch (error) {
         console.error('Error:', error);
         document.getElementById('book-list').innerHTML =
-            `<div class="loading" style="color:red;">មិនអាចទាញទិន្នន័យបានទេ! សូមពិនិត្យថាអ្នកបានបើកសិទ្ធិ "Anyone with the link" និង "Publish to web" ក្នុង Google Sheets។</div>`;
+            `<div class="loading" style="color:red;">មិនអាចទាញទិន្នន័យបានទេ! សូមពិនិត្យការតភ្ជាប់ Google Sheets។</div>`;
     }
 }
 
-// ៤. បង្កើតជម្រើសប្រភេទសៀវភៅដោយស្វ័យប្រវត្តិ
 function populateCategories(books) {
     const select = document.getElementById('category-filter');
     select.innerHTML = '<option value="all">ប្រភេទសៀវភៅទាំងអស់</option>';
@@ -109,28 +120,31 @@ function populateCategories(books) {
     });
 }
 
-// ៥. បង្ហាញបញ្ជីសៀវភៅលើអេក្រង់
 function renderBooks(booksToRender) {
+    currentFilteredBooks = booksToRender;
     const listEl = document.getElementById('book-list');
     const countEl = document.getElementById('book-count');
 
-    countEl.textContent = `បង្ហាញសៀវភៅសរុប៖ ${booksToRender.length} ក្បាល`;
+    const totalCopies = booksToRender.reduce((sum, book) => sum + book.quantity, 0);
+    countEl.textContent = `បង្ហាញសៀវភៅសរុប៖ ${booksToRender.length} ចំណងជើង (${totalCopies} ក្បាល)`;
 
     if (booksToRender.length === 0) {
         listEl.innerHTML = `<div class="loading">មិនមានសៀវភៅដែលអ្នកកំពុងស្វែងរកទេ។</div>`;
         return;
     }
 
-    const html = booksToRender.map(book => {
+    const html = booksToRender.map((book, index) => {
         const isAvailable = book.status.includes('ទំនេរ');
         const statusClass = isAvailable ? 'status-available' : 'status-borrowed';
 
         const coverHtml = book.cover
-            ? `<img src="${book.cover}" alt="${book.title}" class="book-cover" loading="lazy" onerror="this.outerHTML='<div class=\\'no-cover\\'>មិនអាចបង្ហាញរូបភាព<br>(ពិនិត្យសិទ្ធិ Share ក្នុង Drive)</div>'">`
+            ? `<img src="${book.cover}" alt="${book.title}" class="book-cover" loading="lazy" onerror="this.outerHTML='<div class=\\'no-cover\\'>📚<br>គ្មានរូបភាពក្រប</div>'">`
             : `<div class="no-cover">📚<br>គ្មានរូបភាពក្រប</div>`;
 
+        const pdfBadge = book.pdfUrl ? ' • 📄 មាន PDF' : '';
+
         return `
-            <div class="book-card">
+            <div class="book-card" onclick="openBookModal(${index})">
                 <div class="book-cover-wrapper">
                     ${coverHtml}
                 </div>
@@ -143,8 +157,12 @@ function renderBooks(booksToRender) {
                         <div class="book-title">${book.title}</div>
                         <div class="book-meta">អ្នកនិពន្ធ៖ ${book.author}</div>
                         <div class="book-meta">ប្រភេទ៖ ${book.category}</div>
+                        <div class="book-meta">ចំនួន៖ <strong>${book.quantity} ក្បាល</strong></div>
                     </div>
-                    <div class="book-shelf">ទីតាំងធ្នើរ៖ ${book.shelf}</div>
+                    <div>
+                        <div class="book-shelf">ទីតាំងធ្នើរ៖ ${book.shelf}</div>
+                        <div class="read-hint">ចុចដើម្បីអានសម្រាយសៀវភៅ${pdfBadge} →</div>
+                    </div>
                 </div>
             </div>
         `;
@@ -153,7 +171,60 @@ function renderBooks(booksToRender) {
     listEl.innerHTML = html;
 }
 
-// ៦. ស្វែងរក និងច្រោះតាមប្រភេទសៀវភៅ
+function openBookModal(index) {
+    const book = currentFilteredBooks[index];
+    if (!book) return;
+
+    const isAvailable = book.status.includes('ទំនេរ');
+    const statusClass = isAvailable ? 'status-available' : 'status-borrowed';
+
+    const coverHtml = book.cover
+        ? `<img src="${book.cover}" alt="${book.title}" class="modal-cover">`
+        : `<div class="modal-cover" style="background:#e2e8f0; display:flex; align-items:center; justify-content:center; color:#64748b;">📚 គ្មានរូបក្រប</div>`;
+
+    const summaryText = book.summary
+        ? book.summary
+        : 'មិនទាន់មានអត្ថបទសម្រាយសៀវភៅសម្រាប់សៀវភៅនេះនៅឡើយទេ។';
+
+    const pdfButtonHtml = book.pdfUrl
+        ? `<a href="${book.pdfUrl}" target="_blank" rel="noopener noreferrer" class="btn-read-pdf">📖 ចុចអានសៀវភៅ (PDF)</a>`
+        : `<div style="text-align:center; color:#64748b; font-size:0.9rem; padding:10px; background:#f1f5f9; border-radius:10px;">សៀវភៅនេះមានតែច្បាប់បោះពុម្ពនៅបណ្ណាល័យប៉ុណ្ណោះ (ទីតាំងធ្នើរ៖ ${book.shelf})</div>`;
+
+    document.getElementById('modal-content').innerHTML = `
+        <div class="modal-header-grid">
+            ${coverHtml}
+            <div>
+                <div style="margin-bottom:8px;">
+                    <span class="book-code">${book.code}</span>
+                    <span class="status-badge ${statusClass}" style="margin-left:6px;">${book.status}</span>
+                </div>
+                <h2 style="font-size:1.3rem; margin-bottom:8px; color:#1e293b;">${book.title}</h2>
+                <div class="book-meta"><strong>អ្នកនិពន្ធ៖</strong> ${book.author}</div>
+                <div class="book-meta"><strong>ប្រភេទ៖</strong> ${book.category}</div>
+                <div class="book-meta"><strong>ចំនួន៖</strong> ${book.quantity} ក្បាល</div>
+                <div class="book-meta"><strong>ទីតាំងធ្នើរ៖</strong> ${book.shelf}</div>
+            </div>
+        </div>
+        <div class="modal-summary-box">
+            <div class="modal-summary-title">សេចក្តីសង្ខេប / សម្រាយសៀវភៅ</div>
+            <div class="modal-summary-text">${summaryText}</div>
+        </div>
+        ${pdfButtonHtml}
+    `;
+
+    document.getElementById('book-modal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('book-modal').style.display = 'none';
+}
+
+function closeModalOnOutside(event) {
+    if (event.target.id === 'book-modal') {
+        closeModal();
+    }
+}
+
 function filterBooks() {
     const keyword = document.getElementById('search-input').value.toLowerCase().trim();
     const selectedCategory = document.getElementById('category-filter').value;
