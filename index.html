@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន</title>
-<meta name="description" content="ប្រព័ន្ធស្វែងរកបញ្ជីសៀវភៅ សម្រាយសៀវភៅ និងអានសៀវភៅអេឡិចត្រូនិក (PDF) របស់បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន។">
-<meta name="keywords" content="បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន, ស្វែងរកសៀវភៅ, បណ្ណាល័យរុនតាឯក, library catalog">
-<meta name="robots" content="index, follow">
+    <meta name="description" content="ប្រព័ន្ធស្វែងរកបញ្ជីសៀវភៅ សម្រាយសៀវភៅ និងអានសៀវភៅអេឡិចត្រូនិក (PDF) របស់បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន។">
+    <meta name="keywords" content="បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន, ស្វែងរកសៀវភៅ, បណ្ណាល័យរុនតាឯក, library catalog">
+    <meta name="robots" content="index, follow">
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -36,27 +36,29 @@
 
     <!-- ២. ផ្ទាំងបញ្ជីសៀវភៅ (Catalog Screen) -->
     <div id="catalog-screen">
-        <div class="top-bar">
-            <img src="logo.png" alt="Logo បណ្ណាល័យ" class="header-logo">
-            <header>
-                <div>
-                    <h1>បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន</h1>
-                    <div class="subtitle">ប្រព័ន្ធស្វែងរកបញ្ជីសៀវភៅ</div>
-                    <small id="welcome-user"></small>
-                </div>
-                <button class="logout-btn" onclick="logout()">ចាកចេញ</button>
-            </header>
-        </div>
+        <div class="sticky-top-panel">
+            <div class="top-bar">
+                <img src="logo.png" alt="Logo បណ្ណាល័យ" class="header-logo">
+                <header>
+                    <div>
+                        <h1>បណ្ណាល័យមិត្តភាពកម្ពុជា-អ៊ីតាលី រុនតាឯកតេជោសែន</h1>
+                        <div class="subtitle">ប្រព័ន្ធស្វែងរកបញ្ជីសៀវភៅ</div>
+                        <small id="welcome-user"></small>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">ចាកចេញ</button>
+                </header>
+            </div>
 
-        <div class="controls">
-            <input type="text" id="search-input" class="search-box" placeholder="ស្វែងរកតាមចំណងជើង អ្នកនិពន្ធ ឬលេខកូដ..." oninput="filterBooks()">
-            <select id="category-filter" class="filter-select" onchange="filterBooks()">
-                <option value="all">ប្រភេទសៀវភៅទាំងអស់</option>
-            </select>
-            <button id="admin-download-btn" class="download-btn" style="display: none;" onclick="downloadFilteredBooks()">📥 ទាញយកបញ្ជី (Excel)</button>
-        </div>
+            <div class="controls">
+                <input type="text" id="search-input" class="search-box" placeholder="ស្វែងរកតាមចំណងជើង អ្នកនិពន្ធ ឬលេខកូដ..." oninput="filterBooks()">
+                <select id="category-filter" class="filter-select" onchange="filterBooks()">
+                    <option value="all">ប្រភេទសៀវភៅទាំងអស់</option>
+                </select>
+                <button id="admin-download-btn" class="download-btn" style="display: none;" onclick="downloadFilteredBooks()">📥 ទាញយកបញ្ជី (Excel)</button>
+            </div>
 
-        <div id="book-count" class="stats">កំពុងទាញយកទិន្នន័យសៀវភៅ...</div>
+            <div id="book-count" class="stats">កំពុងទាញយកទិន្នន័យសៀវភៅ...</div>
+        </div>
 
         <div id="book-list" class="book-grid">
             <div class="loading">សូមរង់ចាំបន្តិច កំពុងផ្ទុកបញ្ជីសៀវភៅ...</div>

@@ -366,3 +366,13 @@ function downloadFilteredBooks() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
+window.addEventListener('scroll', function () {
+    const stickyPanel = document.querySelector('.sticky-top-panel');
+    if (!stickyPanel) return;
+
+    if (window.scrollY > 40) {
+        stickyPanel.classList.add('is-scrolled');
+    } else {
+        stickyPanel.classList.remove('is-scrolled');
+    }
+});

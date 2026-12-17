@@ -481,3 +481,40 @@ header .subtitle {
 .download-btn:hover {
     background: #0f766e;
 }
+.sticky-top-panel {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #f8fafc;
+    padding-top: 8px;
+    padding-bottom: 10px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    border-bottom: 1px solid #e2e8f0;
+    transition: padding 0.2s ease;
+}
+
+.sticky-top-panel.is-scrolled #book-count {
+    display: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sticky-top-panel.is-scrolled {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.sticky-top-panel.is-scrolled .controls {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.sticky-top-panel.is-scrolled .search-box,
+.sticky-top-panel.is-scrolled .filter-select {
+    margin-bottom: 0;
+}
+
+/* លាក់បន្ទាត់សរុប នៅពេលអូសចុះក្រោម */
+.sticky-top-panel.is-scrolled #book-count {
+    display: none;
+}
