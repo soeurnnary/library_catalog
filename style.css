@@ -463,3 +463,21 @@ header .subtitle {
         text-align: center;
     }
 }
+/* ប៊ូតុងទាញយកបញ្ជីសៀវភៅតាមប្រភេទ (CSV / Excel) */
+.download-btn {
+    background: #0d9488;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-family: 'Kantumruy Pro', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.download-btn:hover {
+    background: #0f766e;
+}
