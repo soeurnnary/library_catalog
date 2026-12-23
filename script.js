@@ -3,7 +3,7 @@
 // ការកំណត់សំខាន់ៗ
 // =========================================================
 const SHEET_ID = '1Obw-YkR24DrZ5O6NGxfp02OSW7JpDXNa1gz-OD9ofzQ';
-const SHEET_NAME = 'Sheet1';
+const SHEET_NAME = 'Books';
 const LIBRARY_PASSCODE = '1234';
 const ADMIN_PASSCODE = 'admin9999';
 // បិទភ្ជាប់ Web app URL ដែលបាន Copy ពី Apps Script ត្រង់នេះ៖
@@ -88,7 +88,7 @@ function formatDriveImage(url) {
     if (!url) return '';
     const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
     if (match && match[1]) {
-        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w300`;
     }
     return url;
 }
@@ -98,9 +98,15 @@ async function fetchBooksFromGoogleSheet() {
 
     try {
         const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
         const text = await response.text();
-        const jsonString = text.substring(47).slice(0, -2);
-        const data = JSON.parse(jsonString);
+        const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?$/);
+        if (!match) {
+            throw new Error('ទម្រង់ទិន្នន័យមិនមែនជា JSON ពី Google Sheets ទេ');
+        }
+        const data = JSON.parse(match[1]);
         const rows = data.table.rows;
 
         allBooks = rows.map(row => {
@@ -143,7 +149,7 @@ async function fetchBooksFromGoogleSheet() {
     } catch (error) {
         console.error('Error:', error);
         document.getElementById('book-list').innerHTML =
-            `<div class="loading" style="color:red;">មិនអាចទាញទិន្នន័យបានទេ! សូមពិនិត្យការតភ្ជាប់ Google Sheets។</div>`;
+            `<div class="loading" style="color:red;">មិនអាចទាញទិន្នន័យបានទេ! (${error.message})</div>`;
     }
 }
 
@@ -176,8 +182,7 @@ function renderBooks(booksToRender) {
     const listEl = document.getElementById('book-list');
     const countEl = document.getElementById('book-count');
 
-    const totalCopies = booksToRender.reduce((sum, book) => sum + book.quantity, 0);
-    countEl.textContent = `បង្ហាញសៀវភៅសរុប៖ ${booksToRender.length} ចំណងជើង (${totalCopies} ក្បាល)`;
+   updateBookStats(booksToRender);
 
     if (booksToRender.length === 0) {
         listEl.innerHTML = `<div class="loading">មិនមានសៀវភៅដែលអ្នកកំពុងស្វែងរកទេ។</div>`;
@@ -236,7 +241,7 @@ function openBookModal(index) {
 
     const coverHtml = book.cover
         ? `<img src="${book.cover}" alt="${book.title}" class="modal-cover">`
-        : `<div class="modal-cover" style="background:#e2e8f0; display:flex; align-items:center; justify-content:center; color:#64748b;">📚 គ្មានរូបក្រប</div>`;
+        : `<div class="modal-cover" style="background:#e2e8f0; display:flex; align-items:center; justify-content:center; color:#63738b;">📚 គ្មានរូបក្រប</div>`;
 
     const summaryText = book.summary
         ? book.summary
@@ -247,26 +252,55 @@ function openBookModal(index) {
         .map(c => c.trim())
         .filter(c => c !== '');
 
-    const modalCodesHtml = codeItems
-        .map(codeItem => `<span style="display:inline-block; background:#ffffff; border:1px solid #cbd5e1; color:#1e3a8a; font-weight:600; font-size:0.75rem; padding:2px 7px; border-radius:999px; margin:1px; flex-shrink:0;">${codeItem}</span>`)
-        .join('');
+  const modalCodesHtml = codeItems
+    .map(codeItem => `
+        <span style="
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            background:#ffffff;
+            border:1px solid #cbd5e1;
+            color:#1e3a8a;
+            font-weight:600;
+            font-size:0.68rem;
+            padding:2px 5px;
+            border-radius:999px;
+            white-space:nowrap;
+            flex-shrink:0;
+            letter-spacing:-0.2px;
+        ">${codeItem}</span>
+    `)
+    .join('');
 
-    const hasCodeScroll = codeItems.length >= 3;
-    const codesContainerStyle = hasCodeScroll
-        ? 'display:flex; align-items:flex-start; align-content:flex-start; flex-wrap:wrap; gap:3px; max-height:34px; overflow-y:auto; padding:3px 6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; flex:1; min-width:150px;'
-        : 'display:flex; align-items:center; flex-wrap:wrap; gap:3px;';
-
+const hasCodeScroll = codeItems.length > 4;
+const codesContainerStyle = `
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    align-content:flex-start;
+    gap:4px;
+    row-gap:10px;
+    height:31px;
+    overflow-y:${hasCodeScroll ? 'auto' : 'hidden'};
+    overflow-x:hidden;
+    padding:3px 5px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:13px;
+    flex:1;
+    min-width:0;
+`;
     const statusBgColor = isAvailable ? '#dcfce7' : '#fee2e2';
-    const statusTextColor = isAvailable ? '#166534' : '#991b1b';
+    const statusTextColor = isAvailable ? '#166533' : '#991b1b';
 
     const pdfButtonHtml = book.pdfUrl
         ? `<a href="${book.pdfUrl}" target="_blank" rel="noopener noreferrer" class="btn-read-pdf">📖 ចុចអានសៀវភៅ (PDF)</a>`
-        : `<div style="text-align:center; color:#64748b; font-size:0.9rem; padding:10px; background:#f1f5f9; border-radius:10px;">សៀវភៅនេះមានតែច្បាប់បោះពុម្ពនៅបណ្ណាល័យប៉ុណ្ណោះ (ទីតាំងធ្នើរ៖ ${book.shelf})</div>`;
+        : `<div style="text-align:center; color:#63738b; font-size:0.9rem; padding:10px; background:#f1f5f9; border-radius:10px;">សៀវភៅនេះមានតែច្បាប់បោះពុម្ពនៅបណ្ណាល័យប៉ុណ្ណោះ (ទីតាំងធ្នើរ៖ ${book.shelf})</div>`;
 
     document.getElementById('modal-content').innerHTML = `
         <div class="modal-header-grid">
             ${coverHtml}
-            <div>
+            <div style="min-width:0;">
                 <h2 style="font-size:1.3rem; margin-bottom:10px; color:#1e293b;">${book.title}</h2>
                 <div class="book-meta"><strong>អ្នកនិពន្ធ៖</strong> ${book.author}</div>
                 <div class="book-meta"><strong>ប្រភេទ៖</strong> ${book.category}</div>
@@ -280,7 +314,7 @@ function openBookModal(index) {
                 </div>
                 <div class="book-meta" style="display:flex; align-items:flex-start; gap:6px; margin-top:8px;">
                     <strong style="padding-top:3px;">ស្ថានភាព៖</strong>
-                    <div style="max-height:34px; overflow-y:auto; padding:4px 10px; background:${statusBgColor}; color:${statusTextColor}; border-radius:10px; font-size:0.82rem; font-weight:600; flex:1; min-width:150px; line-height:1.4;">
+                    <div style="max-height:33px; overflow-y:auto; padding:3px 10px; background:${statusBgColor}; color:${statusTextColor}; border-radius:10px; font-size:0.82rem; font-weight:600; flex:1; min-width:150px; line-height:1.3;">
                         ${book.status}
                     </div>
                 </div>
@@ -370,9 +404,30 @@ window.addEventListener('scroll', function () {
     const stickyPanel = document.querySelector('.sticky-top-panel');
     if (!stickyPanel) return;
 
-    if (window.scrollY > 40) {
+    if (window.scrollY > 30) {
         stickyPanel.classList.add('is-scrolled');
     } else {
         stickyPanel.classList.remove('is-scrolled');
     }
 });
+function parseBookCodes(codeCell) {
+    if (!codeCell) return [];
+    const items = String(codeCell)
+        .split(',')
+        .map(code => code.trim())
+        .filter(Boolean);
+    return [...new Set(items)];
+}
+
+function updateBookStats(filteredBooks) {
+    const titleCount = filteredBooks.length;
+    const totalCopies = filteredBooks.reduce((sum, book) => {
+        const rawCode = book.code ?? book['លេខកូដសៀវភៅ'] ?? '';
+        return sum + parseBookCodes(rawCode).length;
+    }, 0);
+
+    const statsEl = document.getElementById('book-count');
+    if (statsEl) {
+        statsEl.textContent = `បង្ហាញសៀវភៅសរុប៖ ${titleCount} ចំណងជើង (${totalCopies} ក្បាល)`;
+    }
+}
