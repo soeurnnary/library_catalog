@@ -404,13 +404,13 @@ window.addEventListener('scroll', function () {
     const stickyPanel = document.querySelector('.sticky-top-panel');
     if (!stickyPanel) return;
 
-    const currentY = Math.max(0, window.scrollY);
-    if (currentY > 120) {
+    const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+    if (y > 90) {
         stickyPanel.classList.add('is-scrolled');
-    } else if (currentY < 40) {
+    } else if (y < 25) {
         stickyPanel.classList.remove('is-scrolled');
     }
-});
+}, { passive: true });
 function parseBookCodes(codeCell) {
     if (!codeCell) return [];
     const items = String(codeCell)
