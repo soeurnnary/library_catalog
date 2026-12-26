@@ -202,7 +202,7 @@ function renderBooks(booksToRender) {
         const statusClass = isAvailable ? 'status-available' : 'status-borrowed';
         const pdfBadge = book.pdfUrl ? `<span class="pdf-badge">📖 មាន PDF</span>` : '';
         const coverHtml = book.cover
-            ? `<img src="${book.cover}" alt="${book.title}" class="book-cover-img" loading="lazy" onerror="this.outerHTML='<div class=\\'book-cover-placeholder\\'>📚</div>'">`
+            ? `<img src="${book.cover}" alt="${book.title}" class="book-cover-img" referrerpolicy="no-referrer" onerror="this.onerror=null; this.outerHTML='<div class=\\'book-cover-placeholder\\'>📚</div>'">`
             : `<div class="book-cover-placeholder">📚</div>`;
 
         return `
@@ -404,9 +404,10 @@ window.addEventListener('scroll', function () {
     const stickyPanel = document.querySelector('.sticky-top-panel');
     if (!stickyPanel) return;
 
-    if (window.scrollY > 30) {
+    const currentY = Math.max(0, window.scrollY);
+    if (currentY > 120) {
         stickyPanel.classList.add('is-scrolled');
-    } else {
+    } else if (currentY < 40) {
         stickyPanel.classList.remove('is-scrolled');
     }
 });
