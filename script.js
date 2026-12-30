@@ -202,8 +202,8 @@ function renderBooks(booksToRender) {
         const statusClass = isAvailable ? 'status-available' : 'status-borrowed';
         const pdfBadge = book.pdfUrl ? `<span class="pdf-badge">📖 មាន PDF</span>` : '';
         const coverHtml = book.cover
-            ? `<img src="${book.cover}" alt="${book.title}" class="book-cover-img" referrerpolicy="no-referrer" onerror="this.onerror=null; this.outerHTML='<div class=\\'book-cover-placeholder\\'>📚</div>'">`
-            : `<div class="book-cover-placeholder">📚</div>`;
+            ? `<img src="${book.cover}" alt="${book.title}" class="book-cover-img" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null; this.dataset.failed='1'; this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="book-cover-placeholder" style="display:none;">📚</div>`
+           : `<div class="book-cover-placeholder">📚</div>`;
 
         return `
             <div class="book-card" onclick="openBookModal(${index})">
@@ -400,16 +400,32 @@ function downloadFilteredBooks() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
-window.addEventListener('scroll', function () {
-    const stickyPanel = document.querySelector('.sticky-top-panel');
-    if (!stickyPanel) return;
+let scrollRafId = null;
+let lastToggleTime = 0;
 
-    const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
-    if (y > 90) {
-        stickyPanel.classList.add('is-scrolled');
-    } else if (y < 25) {
-        stickyPanel.classList.remove('is-scrolled');
-    }
+window.addEventListener('scroll', function () {
+    if (scrollRafId) return;
+
+    scrollRafId = requestAnimationFrame(function () {
+        scrollRafId = null;
+
+        const stickyPanel = document.querySelector('.sticky-top-panel');
+        if (!stickyPanel) return;
+
+        const now = Date.now();
+        if (now - lastToggleTime < 260) return;
+
+        const y = window.scrollY || window.pageYOffset || 0;
+        const isScrolled = stickyPanel.classList.contains('is-scrolled');
+
+        if (!isScrolled && y > 180) {
+            stickyPanel.classList.add('is-scrolled');
+            lastToggleTime = now;
+        } else if (isScrolled && y <= 15) {
+            stickyPanel.classList.remove('is-scrolled');
+            lastToggleTime = now;
+        }
+    });
 }, { passive: true });
 function parseBookCodes(codeCell) {
     if (!codeCell) return [];
